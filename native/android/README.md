@@ -1,0 +1,9 @@
+# Chandra Live Wallpaper (Android)
+
+Native Android WallpaperService, Java; supports Android 8.0 (API 26) and later on devices with live wallpaper support. No internet, storage, account or location permissions are requested. Offline geocentric lunar data use the Astronomy Engine 2.1.19 (MIT) source, approximate Lahiri sidereal correction, and cubic interpolation of six-hour ephemeris samples. Supported dates 2000–2070; tithi and nakshatra are current astronomical instants, not festival dates reckoned at sunrise. The wallpaper refreshes every 15 seconds while visible and suspends scheduling while hidden. Amanta and Purnimanta settings, device timezone/IST, minimal mode and vertical wheel position are available in the launcher activity. The system preview lets you choose the applicable home/lock screen destinations.
+
+Build in Android Studio with SDK 35 and JDK 17+, or with Gradle 8.9 and Android Gradle Plugin 8.7.3. The deliverable APK was independently compiled using Eclipse ECJ, Android SDK 35 aapt2, d8, zipalign and apksigner. Java source is compatible with Java 8+ for Android. No signing key is included in this source archive.
+
+Data accuracy test: 306 sampled dates and calendar modes compared against the original Astronomy Engine calculations; all classifications matched and maximum crossing-time difference was below one second at these sampled dates. Device rendering and launcher testing still need a physical Android device or emulator.
+
+Version 1.1 displays all 27 representative stellar patterns in the outer ring, with the current group emphasized and its full name and a larger pattern below. Star coordinates: HYG v4.1 by Astronexus, CC BY-SA 4.0. See app/src/main/assets/ASTERISM-CREDITS.txt; the normalized diagrams are not maps to scale between groups. Reproduce the dataset by saving HYG v4.1 CSV as hyg.csv in the project root, then running python tools/generate-asterisms.py.
