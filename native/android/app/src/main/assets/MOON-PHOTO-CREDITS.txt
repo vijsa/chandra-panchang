@@ -1,0 +1,10 @@
+Photographic Moon face: NASA/Goddard Space Flight Center/Arizona State University,
+"Lunar Near Side", 20 October 2017, based on Lunar Reconnaissance Orbiter imagery.
+https://science.nasa.gov/resource/lunar-near-side-2/
+Source resized JPEG:
+https://assets.science.nasa.gov/dynamicimage/assets/science/psd/lunar-science/2023/09/133_lro_nearside.jpg?fit=clip&h=512&w=512
+NASA media usage: https://www.nasa.gov/nasa-brand-center/images-and-media/
+Image presented with credit; NASA does not endorse this app.
+The photo is a fixed near-side texture, clipped to a circular disc and given
+a computed phase mask. It is not a live camera image or an exact local sky view;
+libration, topocentric orientation and optical lighting details are not modeled.

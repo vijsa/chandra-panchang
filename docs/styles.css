@@ -31,3 +31,11 @@
 :root[data-theme="light"] select,:root[data-theme="light"] input{background:#fff;border-color:#aebfd1}
 :root[data-theme="light"] #toast{background:#fff;border-color:#b6a17e}
 @media(max-width:400px){.header-actions{gap:5px}.theme-toggle{padding:6px;gap:4px}.theme-track{display:none}.tag{padding:5px 7px;letter-spacing:.07em}}
+
+.wheel-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}
+#moonPhotoToggle[aria-pressed="true"]{border-color:#a17c47;color:#f5d3a0}
+.legend #moonMarkerLabel,.legend #sunMarkerLabel{font-weight:600}
+body.immersive .legend{display:flex;padding-bottom:5px}
+@media(max-width:500px){.wheel-actions{flex-direction:column;align-items:flex-end}.wheel-actions .quiet{padding:7px 8px;min-height:32px}}
+
+:root[data-theme="light"] #moonPhotoToggle[aria-pressed="true"]{color:var(--gold);border-color:#ad8a58}

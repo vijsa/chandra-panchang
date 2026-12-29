@@ -18,7 +18,7 @@ public final class ChandraWallpaperService extends WallpaperService {
     @Override public Engine onCreateEngine(){return new ChandraEngine();}
     private final class ChandraEngine extends Engine{
         private final Handler handler=new Handler(Looper.getMainLooper());
-        private final ChandraRenderer renderer=new ChandraRenderer();
+        private final ChandraRenderer renderer=new ChandraRenderer(ChandraWallpaperService.this);
         private final Runnable tick=new Runnable(){public void run(){render();}};
         private boolean visible=false, surfaceReady=false;
         private SharedPreferences prefs;
@@ -36,8 +36,8 @@ public final class ChandraWallpaperService extends WallpaperService {
                 Panchang p=engine(ChandraWallpaperService.this);boolean pur=prefs.getBoolean("purnimanta",false);
                 Panchang.Data d=p==null?null:p.calculate(System.currentTimeMillis(),pur);
                 c=getSurfaceHolder().lockCanvas();
-                if(c!=null)renderer.draw(c,d,prefs.getBoolean("localtime",false),prefs.getBoolean("minimal",false),prefs.getFloat("vertical",.43f),prefs.getBoolean(ChandraTheme.DARK_MODE_PREF,ChandraTheme.DEFAULT_DARK));
-            }catch(Exception ex){Log.w("Chandra","Wallpaper render interrupted",ex);if(c!=null)renderer.draw(c,null,false,false,.43f,prefs.getBoolean(ChandraTheme.DARK_MODE_PREF,ChandraTheme.DEFAULT_DARK));}
+                if(c!=null)renderer.draw(c,d,prefs.getBoolean("localtime",false),prefs.getBoolean("minimal",false),prefs.getFloat("vertical",.43f),prefs.getBoolean(ChandraTheme.DARK_MODE_PREF,ChandraTheme.DEFAULT_DARK),prefs.getBoolean("moonphoto",true));
+            }catch(Exception ex){Log.w("Chandra","Wallpaper render interrupted",ex);if(c!=null)renderer.draw(c,null,false,false,.43f,prefs.getBoolean(ChandraTheme.DARK_MODE_PREF,ChandraTheme.DEFAULT_DARK),prefs.getBoolean("moonphoto",true));}
             finally{if(c!=null){try{getSurfaceHolder().unlockCanvasAndPost(c);}catch(Exception ignored){}}}
             if(visible&&surfaceReady)handler.postDelayed(tick,15000);
         }
