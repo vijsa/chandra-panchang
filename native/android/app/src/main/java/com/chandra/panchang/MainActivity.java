@@ -33,6 +33,7 @@ public final class MainActivity extends Activity {
         ScrollView scroll=new ScrollView(this);scroll.setFillViewport(false);LinearLayout settings=new LinearLayout(this);settings.setOrientation(LinearLayout.VERTICAL);
         Button set=new Button(this);set.setText("Set live wallpaper");set.setTextColor(theme.dark?BG:Color.WHITE);set.setBackgroundTintList(android.content.res.ColorStateList.valueOf(theme.color(GOLD)));set.setOnClickListener(new View.OnClickListener(){public void onClick(View v){openWallpaper();}});settings.addView(set,new LinearLayout.LayoutParams(-1,dp(52)));
         Switch dark=toggle("Dark mode",ChandraTheme.DARK_MODE_PREF,ChandraTheme.DEFAULT_DARK);settings.addView(dark);
+        Switch photo=toggle("Photographic Moon (NASA/LRO)","moonphoto",true);settings.addView(photo);
         Switch pur=toggle("Purnimanta (full-moon ending)","purnimanta");settings.addView(pur);
         Switch local=toggle("Use device time zone (otherwise IST)","localtime");settings.addView(local);
         Switch minimal=toggle("Minimal view • hide details below wheel","minimal");settings.addView(minimal);
@@ -51,8 +52,8 @@ public final class MainActivity extends Activity {
     @Override protected void onResume(){super.onResume();handler.removeCallbacks(tick);handler.post(tick);}
     @Override protected void onPause(){handler.removeCallbacks(tick);super.onPause();}
     private class Preview extends View{
-        private final ChandraRenderer renderer=new ChandraRenderer();
+        private final ChandraRenderer renderer=new ChandraRenderer(MainActivity.this);
         Preview(){super(MainActivity.this);setContentDescription("Live preview of Chandra wallpaper");}
-        @Override protected void onDraw(Canvas c){super.onDraw(c);Panchang.Data d=null;try{Panchang engine=ChandraWallpaperService.engine(MainActivity.this);if(engine!=null)d=engine.calculate(System.currentTimeMillis(),prefs.getBoolean("purnimanta",false));}catch(Exception ignored){}renderer.draw(c,d,prefs.getBoolean("localtime",false),prefs.getBoolean("minimal",false),prefs.getFloat("vertical",.43f),prefs.getBoolean(ChandraTheme.DARK_MODE_PREF,ChandraTheme.DEFAULT_DARK));}
+        @Override protected void onDraw(Canvas c){super.onDraw(c);Panchang.Data d=null;try{Panchang engine=ChandraWallpaperService.engine(MainActivity.this);if(engine!=null)d=engine.calculate(System.currentTimeMillis(),prefs.getBoolean("purnimanta",false));}catch(Exception ignored){}renderer.draw(c,d,prefs.getBoolean("localtime",false),prefs.getBoolean("minimal",false),prefs.getFloat("vertical",.43f),prefs.getBoolean(ChandraTheme.DARK_MODE_PREF,ChandraTheme.DEFAULT_DARK),prefs.getBoolean("moonphoto",true));}
     }
 }

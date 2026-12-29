@@ -30,3 +30,6 @@ The offline engine (`docs/horoscope-engine.js`) computes a D1 sidereal chart wit
 Run locally with `python3 -m http.server 8000 --directory docs`; visit http://localhost:8000. The profile security and service worker require localhost or HTTPS. Verify using `node tests/verify-pwa.cjs && node tests/verify-horoscope.cjs && node tests/verify-places.cjs`.
 
 Cross-platform work: the calculation module has a portable, no-UI API. The horoscope is currently available in the PWA. Native Android wallpaper and iOS Scriptable widget intentionally show Panchang only; personalized horoscope, birth profile and TTS are exclusive to the PWA. iOS widgets cannot run continuous TTS or update at exact intervals.
+
+### Photographic Moon
+The wheel offers a locally saved Moon photo toggle (on by default), applying the computed phase to a NASA Lunar Reconnaissance Orbiter near-side image. The original drawn disc remains selectable. The white marker shows the current Moon sign (Chandra Rashi); the orange/red marker shows the current Sun sign (Surya Rashi), not the location-dependent Ascendant (Lagna). The real image is a fixed texture with calculated phase, not a live camera feed or exact local sky orientation. See [image credits](docs/MOON-PHOTO-CREDITS.txt).
