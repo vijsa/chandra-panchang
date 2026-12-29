@@ -4,7 +4,7 @@ A cross-platform, offline-capable lunar calendar featuring an animated celestial
 
 ## Progressive web app
 
-The complete static PWA is in `docs/`. It uses client-side JavaScript, with no API keys, network data calls, user accounts, or tracking. It defaults to India Standard Time; you can select Amanta or Purnimanta and explore dates. Use HTTPS for the service worker and home-screen installation.
+The complete static PWA is in `docs/`. It uses client-side JavaScript, with no API keys, network data calls, user accounts, or tracking. The header theme toggle switches between dark (default) and light, including the wheel, birth chart, immersive view and exported wallpaper snapshots. The preference stays on your device. It defaults to India Standard Time; you can select Amanta or Purnimanta and explore dates. Use HTTPS for the service worker and home-screen installation.
 
 To run locally: from this directory, run `python3 -m http.server 8000 --directory docs`, then open http://localhost:8000.
 
@@ -29,4 +29,4 @@ The offline engine (`docs/horoscope-engine.js`) computes a D1 sidereal chart wit
 
 Run locally with `python3 -m http.server 8000 --directory docs`; visit http://localhost:8000. The profile security and service worker require localhost or HTTPS. Verify using `node tests/verify-pwa.cjs && node tests/verify-horoscope.cjs && node tests/verify-places.cjs`.
 
-Cross-platform work: the calculation module has a portable, no-UI API. The horoscope is currently available in the PWA. Native wallpaper and Scriptable widget still show live lunar data; the profile vault and native TTS are future integration work. iOS widgets cannot run continuous TTS or update at exact intervals.
+Cross-platform work: the calculation module has a portable, no-UI API. The horoscope is currently available in the PWA. Native Android wallpaper and iOS Scriptable widget intentionally show Panchang only; personalized horoscope, birth profile and TTS are exclusive to the PWA. iOS widgets cannot run continuous TTS or update at exact intervals.
