@@ -1,0 +1,9 @@
+Chandra birthplace search
+Source: GeoNames geographical database, https://www.geonames.org/
+Data: cities500.zip and admin1CodesASCII.txt, downloaded 2026-12-29.
+https://download.geonames.org/export/dump/
+License: Creative Commons Attribution 4.0 International
+https://creativecommons.org/licenses/by/4.0/
+Modified: records reduced to city name, region, country code, coordinates,
+time zone, population, and normalized Latin-script aliases; indexed by first
+letter. GeoNames data is provided as-is; city-centre coordinates are approximate.

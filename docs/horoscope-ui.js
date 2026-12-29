@@ -1,6 +1,7 @@
 'use strict';
 (()=>{const H=ChandraHoroscope,$=id=>document.getElementById(id),KEY='chandra.beta.birth-vault.v1';
 let session=null,secret=null,editing=false,example=false,currentChart=null,currentReading=null,lang='en',record=null,utterance=null;
+let selectedPlace=null,manual=false,searchSeq=0,searchTimer=null;
 const enc=new TextEncoder(),dec=new TextDecoder();
 const b64=bytes=>btoa(String.fromCharCode(...new Uint8Array(bytes))),un64=s=>Uint8Array.from(atob(s),x=>x.charCodeAt(0));
 const sanitize=s=>String(s||'').trim();
@@ -21,22 +22,52 @@ function initSelects(){
  const zs=[...existing].sort((a,b)=>a==='Asia/Kolkata'?-1:b==='Asia/Kolkata'?1:a.localeCompare(b));
  for(const z of zs){const o=document.createElement('option');o.value=z;o.textContent=z==='Asia/Kolkata'?'Asia/Kolkata (India · IST)':z;$('birthZone').append(o);}
  $('birthZone').value='Asia/Kolkata';
- const custom=$('birthCity').querySelector('option[value="custom"]');
- for(const city of Object.keys(H.CITIES).sort()){const o=document.createElement('option');o.value=city;o.textContent=city;$('birthCity').insertBefore(o,custom);}
  $('birthDate').max=H.dateKey(new Date(),Intl.DateTimeFormat().resolvedOptions().timeZone);
 }
-function setPlace(chooseZone=true){const c=$('birthCity').value;$('coordinates').hidden=c!=='custom';if(H.CITIES[c]&&chooseZone)$('birthZone').value=H.CITIES[c].tz;}
-function getForm(){
- const city=$('birthCity').value;let lat=null,lon=null,place=city==='custom'?sanitize($('birthPlace').value):city;
- if(H.CITIES[city])({lat,lon}=H.CITIES[city]);
- else if(city==='custom'){
-   let lx=$('birthLat').value.trim(),ly=$('birthLon').value.trim();if(!lx||!ly)throw Error('Enter both coordinates or select Unknown to omit Lagna.');
-   lat=Number(lx);lon=Number(ly);if(!Number.isFinite(lat)||!Number.isFinite(lon)||Math.abs(lat)>=89||Math.abs(lon)>180)throw Error('Check latitude and longitude.');
- }
- return {name:sanitize($('profileName').value),date:$('birthDate').value,time:$('birthTime').value,tz:$('birthZone').value,fold:$('birthFold').value,city,place,lat,lon};
+function setZone(zone){
+ if(zone==='Asia/Calcutta')zone='Asia/Kolkata';
+ try{new Intl.DateTimeFormat('en',{timeZone:zone});}catch{throw Error('Time zone unavailable on this device; choose the correct birth time zone manually.');}
+ if(![...$('birthZone').options].some(o=>o.value===zone)){const o=document.createElement('option');o.value=zone;o.textContent=zone;$('birthZone').append(o);}
+ $('birthZone').value=zone;
 }
-function beginSetup(p=null){editing=!!p;show('setupPanel');status();$('profileForm').reset();$('birthZone').value=p?.tz||'Asia/Kolkata';$('profileName').value=p?.name||'';$('birthDate').value=p?.date||'';$('birthTime').value=p?.time||'';$('birthFold').value=p?.fold||'earlier';$('birthCity').value=p?.city||'';$('birthLat').value=p?.lat??'';$('birthLon').value=p?.lon??'';$('birthPlace').value=p?.place||'';setPlace(false);$('passphraseLabel').hidden=editing;$('profilePass').required=!editing;$('profilePass').value='';$('saveProfile').textContent=editing?'Save changes':'Create & save profile';$('cancelEdit').hidden=!editing;$('demoProfile').hidden=editing;}
-function showLocked(){session=null;secret=null;example=false;currentChart=null;currentReading=null;stopSpeech();$('unlockPass').value='';record=readRecord();if(record)show('unlockPanel');else beginSetup();status();}
+function clearResults(){clearTimeout(searchTimer);searchSeq++;$('cityResults').replaceChildren();$('cityResults').hidden=true;}
+function cityMessage(s=''){put('cityStatus',s);}
+function choosePlace(p){clearResults();selectedPlace=p;$('birthCity').value=p.label;try{setZone(p.tz);cityMessage('Selected: '+p.label+' · '+$('birthZone').value);}catch(err){cityMessage(err.message);}}
+function setManual(value){manual=value;clearResults();selectedPlace=null;$('coordinates').hidden=!manual;$('manualPlace').textContent=manual?'Search for city instead':'Enter coordinates instead';cityMessage(manual?'Enter the city label, coordinates and correct birth time zone.':'Type at least two letters to search.');}
+function scheduleSearch(){
+ selectedPlace=null;clearResults();if(manual)return;
+ const query=sanitize($('birthCity').value);
+ if(!query){cityMessage('Leave blank if birthplace is unknown.');return;}
+ if(ChandraPlaces.normalize(query.split(',')[0]).length<2){cityMessage('Type at least two letters of the city name.');return;}
+ const seq=searchSeq;cityMessage('Searching places…');
+ searchTimer=setTimeout(async()=>{
+  try{const places=await ChandraPlaces.lookup(query);if(seq!==searchSeq||manual)return;
+   const list=$('cityResults');list.replaceChildren();
+   for(const p of places){const b=document.createElement('button');b.type='button';b.className='city-result';const name=document.createElement('b');name.textContent=p.label;const data=document.createElement('small');data.textContent=p.lat.toFixed(3)+'°, '+p.lon.toFixed(3)+'° · '+p.tz;b.append(name,data);b.addEventListener('click',()=>choosePlace(p));list.append(b);}
+   list.hidden=!places.length;cityMessage(places.length?'Choose the matching city from the results.':'No match. Try another spelling, a nearby town, or enter coordinates.');
+  }catch{if(seq===searchSeq)cityMessage('City search is unavailable offline for this letter. Connect to load it, or enter coordinates.');}
+ },180);
+}
+function getForm(){
+ const query=sanitize($('birthCity').value);let lat=null,lon=null,city='',place=query;
+ if(manual){
+  let lx=$('birthLat').value.trim(),ly=$('birthLon').value.trim();
+  if(!lx||!ly)throw Error('Enter both coordinates or switch to search and leave the birthplace blank.');
+  lat=Number(lx);lon=Number(ly);if(!Number.isFinite(lat)||!Number.isFinite(lon)||Math.abs(lat)>=89||Math.abs(lon)>180)throw Error('Check latitude and longitude.');city='custom';
+ }else if(query){
+  if(!selectedPlace||query!==selectedPlace.label)throw Error('Choose the matching city from the search results before saving.');
+  ({lat,lon,city, label:place}=selectedPlace);
+ }
+ return {name:sanitize($('profileName').value),date:$('birthDate').value,time:$('birthTime').value,tz:$('birthZone').value,fold:$('birthFold').value,city,place,lat,lon,placeId:selectedPlace?.id??null};
+}
+function beginSetup(p=null){
+ editing=!!p;show('setupPanel');status();$('profileForm').reset();setManual(p?.city==='custom');setZone(p?.tz||'Asia/Kolkata');
+ $('profileName').value=p?.name||'';$('birthDate').value=p?.date||'';$('birthTime').value=p?.time||'';$('birthFold').value=p?.fold||'earlier';
+ $('birthCity').value=p?.place||'';$('birthLat').value=p?.lat??'';$('birthLon').value=p?.lon??'';
+ if(p&&!manual&&p.place&&Number.isFinite(p.lat)&&Number.isFinite(p.lon)){selectedPlace={id:p.placeId??null,city:p.city||p.place,label:p.place,lat:p.lat,lon:p.lon,tz:p.tz};cityMessage('Selected: '+p.place+' · '+p.tz);}
+ $('passphraseLabel').hidden=editing;$('profilePass').required=!editing;$('profilePass').value='';$('saveProfile').textContent=editing?'Save changes':'Create & save profile';$('cancelEdit').hidden=!editing;$('demoProfile').hidden=editing;
+}
+function showLocked(){clearResults();session=null;secret=null;example=false;currentChart=null;currentReading=null;stopSpeech();$('unlockPass').value='';record=readRecord();if(record)show('unlockPanel');else beginSetup();status();}
 function exampleProfile(){session={name:'Example profile',date:'1990-01-15',time:'10:30',tz:'Asia/Kolkata',city:'New Delhi',place:'New Delhi',fold:'earlier',...H.CITIES['New Delhi']};example=true;secret=null;renderProfile();}
 function buildChart(c){
  const grid=$('birthChart');grid.replaceChildren();
@@ -74,7 +105,7 @@ $('speakHoroscope').addEventListener('click',()=>{if(!currentReading)return;if(u
  put('voiceStatus',voice?'Voice: '+voice.name:'Using your device’s default '+tag+' voice.');put('speakHoroscope','■ Stop');$('speakHoroscope').setAttribute('aria-label','Stop reading');synth.speak(u);
 });
 for(const b of document.querySelectorAll('.lang-button'))b.addEventListener('click',()=>{stopSpeech();put('voiceStatus','');lang=b.dataset.lang;displayReading();});
-$('birthCity').addEventListener('change',()=>setPlace(true));$('demoProfile').addEventListener('click',exampleProfile);$('demoLocked').addEventListener('click',exampleProfile);$('cancelEdit').addEventListener('click',renderProfile);$('editProfile').addEventListener('click',()=>beginSetup(session));$('lockProfile').addEventListener('click',showLocked);
+$('birthCity').addEventListener('input',scheduleSearch);$('birthCity').addEventListener('keydown',e=>{if(e.key==='Enter'&&!manual&&sanitize($('birthCity').value)&&!selectedPlace){e.preventDefault();const b=$('cityResults').querySelector('button');if(b)b.focus();}});$('manualPlace').addEventListener('click',()=>{setManual(!manual);if(!manual)scheduleSearch();});$('demoProfile').addEventListener('click',exampleProfile);$('demoLocked').addEventListener('click',exampleProfile);$('cancelEdit').addEventListener('click',renderProfile);$('editProfile').addEventListener('click',()=>beginSetup(session));$('lockProfile').addEventListener('click',showLocked);
 $('profileForm').addEventListener('submit',async e=>{e.preventDefault();status();const btn=$('saveProfile');btn.disabled=true;try{
  const profile=getForm();H.chart(profile);if(!hasCrypto())throw Error('Secure local storage requires HTTPS or localhost. Try the example mode to test the chart.');
  let salt,key;if(editing){if(!secret||!record)throw Error('Unlock your profile again.');salt=un64(record.salt);key=secret;}
