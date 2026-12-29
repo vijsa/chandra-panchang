@@ -18,3 +18,13 @@ To host using GitHub Pages: Settings → Pages → Deploy from a branch → main
 ## Accuracy and attribution
 
 Current instantaneous geocentric Sun/Moon positions use Astronomy Engine 2.1.19 (MIT), with an approximate Lahiri ayanamsa. This is an astronomical display, not a sunrise-based festival calendar. The star diagrams are based on HYG v4.1 by Astronexus (CC BY-SA 4.0) and representative traditional astronomical identifications. See [credits](docs/ASTERISM-CREDITS.txt). Coordinate diagrams are individually normalized and lines are illustrative, not angular sky maps. Original app code is shared here without a separate open-source license.
+
+## Horoscope beta (branch beta/horoscope)
+
+The beta introduces a device-local, single-profile login. Birth data is encrypted with AES-GCM using a key derived from a local passphrase via PBKDF2. It is not a cloud account; no profile data leaves the device, no account sync or password recovery. To trial without personal details, select Try example profile. Choose a birthplace or enter coordinates for the ascendant; if unknown, the chart still shows planetary signs and natal Moon.
+
+The offline engine (`docs/horoscope-engine.js`) computes a D1 sidereal chart with the seven visible grahas, approximate mean Rahu/Ketu, Moon nakshatra/pada/rashi, and birthplace-based ascendant. Daily readings are deterministic, based on the relative transit of the Moon at local midday and natal placements, with equivalent English, Hindi and Punjabi text. This is traditional astrology-inspired reflective entertainment, not demonstrated scientific prediction. The speaker uses the device/browser speech-synthesis voices; availability of Hindi and Punjabi voices varies.
+
+Run locally with `python3 -m http.server 8000 --directory docs`; visit http://localhost:8000. The profile security and service worker require localhost or HTTPS. Verify using `node tests/verify-pwa.cjs && node tests/verify-horoscope.cjs`.
+
+Cross-platform work: the calculation module has a portable, no-UI API. This beta stages the PWA first. Preserve production Android wallpaper and Scriptable widget until the beta design is accepted; adapt the profile vault to native secure storage, render a readable compact daily summary and trigger native TTS through an app/shortcut on each OS. iOS widgets cannot run continuous TTS or update at exact intervals.
