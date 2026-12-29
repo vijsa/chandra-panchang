@@ -9,12 +9,13 @@ import java.util.TimeZone;
 public final class ChandraRenderer {
     private static final int BG=Color.rgb(9,11,18), CARD=Color.rgb(18,24,37), INK=0xfff2eee6, SUB=0xffa2afc4,GOLD=0xffd4aa72, BLUE=0xff91a8df, RED=0xfff3655d, EDGE=0xff30394c;
     private static final String[] MSHORT={"CHAITRA","VAISHAKHA","JYESHTHA","ASHADHA","SHRAVANA","BHADRAPADA","ASHWIN","KARTIKA","MARGASHIRSHA","PAUSHA","MAGHA","PHALGUNA"};
+    private ChandraTheme theme=ChandraTheme.of(ChandraTheme.DEFAULT_DARK);
     private final Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Typeface sans=Typeface.create("sans-serif",Typeface.NORMAL), medium=Typeface.create("sans-serif-medium",Typeface.NORMAL);
     public ChandraRenderer(){p.setTextAlign(Paint.Align.CENTER);}
-    private void fill(Canvas c,int color,float x,float y,float r){p.setShader(null);p.setStyle(Paint.Style.FILL);p.setColor(color);c.drawCircle(x,y,r,p);}
-    private void text(Canvas c,String s,float x,float baseline,float size,int color,boolean bold){p.setShader(null);p.setStyle(Paint.Style.FILL);p.setTypeface(bold?medium:sans);p.setTextSize(size);p.setColor(color);p.setTextAlign(Paint.Align.CENTER);c.drawText(s,x,baseline,p);}
-    private void arc(Canvas c,float cx,float cy,float r,float angle,float extent,int color,float stroke){p.setShader(null);p.setColor(color);p.setStrokeWidth(stroke);p.setStyle(Paint.Style.STROKE);p.setStrokeCap(Paint.Cap.BUTT);c.drawArc(cx-r,cy-r,cx+r,cy+r,angle-90,extent,false,p);p.setStyle(Paint.Style.FILL);}
+    private void fill(Canvas c,int color,float x,float y,float r){p.setShader(null);p.setStyle(Paint.Style.FILL);p.setColor(theme.color(color));c.drawCircle(x,y,r,p);}
+    private void text(Canvas c,String s,float x,float baseline,float size,int color,boolean bold){p.setShader(null);p.setStyle(Paint.Style.FILL);p.setTypeface(bold?medium:sans);p.setTextSize(size);p.setColor(theme.color(color));p.setTextAlign(Paint.Align.CENTER);c.drawText(s,x,baseline,p);}
+    private void arc(Canvas c,float cx,float cy,float r,float angle,float extent,int color,float stroke){p.setShader(null);p.setColor(theme.color(color));p.setStrokeWidth(stroke);p.setStyle(Paint.Style.STROKE);p.setStrokeCap(Paint.Cap.BUTT);c.drawArc(cx-r,cy-r,cx+r,cy+r,angle-90,extent,false,p);p.setStyle(Paint.Style.FILL);}
     private float x(float c,float r,double a){return c+r*(float)Math.cos(Math.toRadians(a-90));}
     private float y(float c,float r,double a){return c+r*(float)Math.sin(Math.toRadians(a-90));}
     private static double rnd(int n){double v=Math.sin(n*195.317+18.9)*43758.5453;return v-Math.floor(v);}
@@ -23,7 +24,7 @@ public final class ChandraRenderer {
         int[][] edges=Asterisms.EDGES[n];
         p.setShader(null); p.setStyle(Paint.Style.STROKE);p.setStrokeCap(Paint.Cap.ROUND);
         for(int[] link:edges){float[] a=stars[link[0]],b=stars[link[1]];
-            p.setColor(active?(link[2]==1?0xffe6c27f:0xff6c7a91):(link[2]==1?0xff8799b7:0xff3b4a63));
+            p.setColor(theme.color(active?(link[2]==1?0xffe6c27f:0xff6c7a91):(link[2]==1?0xff8799b7:0xff3b4a63)));
             p.setStrokeWidth(Math.max(.7f,scale*(link[2]==1?.065f:.035f)));
             c.drawLine(cx+a[0]*scale,cy+a[1]*scale,cx+b[0]*scale,cy+b[1]*scale,p);
         }
@@ -60,9 +61,9 @@ public final class ChandraRenderer {
         moon(c,cx,cy,52*k,d.phase);
         text(c,Math.round(d.lit*100)+"% LIT",cx,cy+75*k,11*k,SUB,true);
         float mx=x(cx,174*k,d.moon),my=y(cy,174*k,d.moon),sx=x(cx,174*k,d.sun),sy=y(cy,174*k,d.sun);
-        glow(c,mx,my,15*k,0x55e2e4f9);fill(c,0xfff7f0dc,mx,my,7*k);glow(c,sx,sy,13*k,0x66f3655d);fill(c,RED,sx,sy,5.5f*k);
+        glow(c,mx,my,15*k,0x55e2e4f9);if(!theme.dark)fill(c,0xff515b6d,mx,my,8*k);fill(c,0xfff7f0dc,mx,my,7*k);glow(c,sx,sy,13*k,0x66f3655d);fill(c,RED,sx,sy,5.5f*k);
     }
-    private void glow(Canvas c,float cx,float cy,float r,int color){p.setStyle(Paint.Style.FILL);p.setShader(new RadialGradient(cx,cy,r,new int[]{color,Color.TRANSPARENT},null,Shader.TileMode.CLAMP));c.drawCircle(cx,cy,r,p);p.setShader(null);}
+    private void glow(Canvas c,float cx,float cy,float r,int color){p.setStyle(Paint.Style.FILL);p.setShader(new RadialGradient(cx,cy,r,new int[]{theme.color(color),Color.TRANSPARENT},null,Shader.TileMode.CLAMP));c.drawCircle(cx,cy,r,p);p.setShader(null);}
     private void moon(Canvas c,float cx,float cy,float r,double phase){
         fill(c,0xff252c3a,cx,cy,r);
         double side=phase<180?1:-1,cos=Math.cos(Math.toRadians(phase));
@@ -75,9 +76,10 @@ public final class ChandraRenderer {
     }
     private String date(long t,boolean local,String format){SimpleDateFormat f=new SimpleDateFormat(format,Locale.ENGLISH);f.setTimeZone(local?TimeZone.getDefault():TimeZone.getTimeZone("Asia/Kolkata"));return f.format(new Date(t));}
     /** Draw within the real viewport. Reserve top and bottom launcher/lock-screen regions. */
-    public void draw(Canvas c,Panchang.Data d,boolean local,boolean minimal,float vertical){
+    public void draw(Canvas c,Panchang.Data d,boolean local,boolean minimal,float vertical,boolean darkMode){
+        theme=ChandraTheme.of(darkMode);
         int w=c.getWidth(),h=c.getHeight();if(w<=0||h<=0)return;
-        p.setStyle(Paint.Style.FILL);p.setShader(new LinearGradient(0,0,w,h,new int[]{BG,0xff101725,BG},null,Shader.TileMode.CLAMP));c.drawRect(0,0,w,h,p);p.setShader(null);
+        p.setStyle(Paint.Style.FILL);p.setShader(new LinearGradient(0,0,w,h,new int[]{theme.color(BG),theme.color(0xff101725),theme.color(BG)},null,Shader.TileMode.CLAMP));c.drawRect(0,0,w,h,p);p.setShader(null);
         float cx=w/2f;float width=Math.min(w,h*.68f),u=width/500f;
         for(int i=0;i<110;i++)fill(c,i%15==0?0x88a6bada:0x338ca3c5,(float)(rnd(i)*w),(float)(rnd(i+200)*h),(i%15==0?1.35f:.55f)*u);
         if(d==null){text(c,"Chandra",cx,h*.48f,34*u,INK,true);text(c,"Lunar data unavailable for this date",cx,h*.52f,15*u,SUB,false);return;}

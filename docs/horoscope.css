@@ -36,3 +36,33 @@ body.immersive .horoscope-section{display:none}
 @media(max-width:680px){.birth-grid{grid-template-columns:1fr;gap:10px}.profile-form{gap:10px}.profile-coords{gap:8px}.horoscope-head{flex-wrap:wrap;gap:5px}.horoscope-head h2{font-size:27px}.profile-summary h3{font-size:22px}.daily-reading{padding:14px}.daily-copy{font-size:16px}.lang-button{padding:7px 9px}.speaker{padding:8px 10px}.profile-summary-buttons .quiet{font-size:12px}.birth-sign{min-height:53px}}
 @media(max-width:350px){.profile-form{grid-template-columns:1fr}.profile-coords{grid-template-columns:1fr}.daily-actions{gap:4px}.speaker{margin-left:0}}
 .city-field{display:flex;flex-direction:column;gap:6px;min-width:0}.city-results{display:grid;gap:4px;max-height:265px;overflow-y:auto;padding:4px;border:1px solid #394357;border-radius:9px;background:#0d111c}.city-result{text-align:left;display:flex;flex-direction:column;gap:3px;padding:10px 12px;border-radius:6px;border:1px solid transparent;background:#182235;color:var(--ink);font:inherit;cursor:pointer;min-height:49px}.city-result:hover,.city-result:focus-visible{border-color:#d9b879;background:#2a3449}.city-result b{font-size:14px;font-weight:600}.city-result small{color:var(--sub);font-size:12px}.city-manual{align-self:flex-start;margin-top:2px}.city-field a,.profile-hint a{color:var(--gold)}
+
+/* The entire birth profile and reading follows the same page preference. */
+:root[data-theme="light"] .profile-card{background:linear-gradient(135deg,#fff,#f2f6fb)}
+:root[data-theme="light"] .beta-badge{color:#865519;border-color:#bb925c}
+:root[data-theme="light"] .profile-form input,:root[data-theme="light"] .profile-form select,:root[data-theme="light"] .unlock-form input{background:#fff;color:var(--ink);border-color:#aebfd1}
+:root[data-theme="light"] .profile-hint{color:var(--sub)}
+:root[data-theme="light"] .profile-status{color:#78501c}
+:root[data-theme="light"] .profile-status.error{color:#a52d30}
+:root[data-theme="light"] .primary{background:#946126;border-color:#865519;color:#fff}
+:root[data-theme="light"] .danger-link{color:#a52d30}
+:root[data-theme="light"] .birth-chart-card{background:linear-gradient(135deg,#fff,#eef3f9)}
+:root[data-theme="light"] .birth-sign{background:#f3f6fb;border-color:#b8c6d8}
+:root[data-theme="light"] .birth-sign.moon-rashi{background:#f7e8cd;border-color:#ac783a}
+:root[data-theme="light"] .birth-sign.lagna-rashi{border-color:#42689f;box-shadow:inset 0 0 0 1px #42689f}
+:root[data-theme="light"] .birth-sign span{color:#49637e}
+:root[data-theme="light"] .birth-sign b{color:#21344d}
+:root[data-theme="light"] .birth-center{background:radial-gradient(circle,#e8f1fc,#f6f8fb);border-color:#b3c2d4}
+:root[data-theme="light"] .birth-center .circle-moon{color:#865519}
+:root[data-theme="light"] .birth-stat{background:#fff;border-color:#c4d2e2}
+:root[data-theme="light"] .planet-table td,:root[data-theme="light"] .planet-table th{border-color:#d3ddea}
+:root[data-theme="light"] .daily-reading{background:linear-gradient(140deg,#edf4fc,#fff 70%);border-color:#b4c4d8}
+:root[data-theme="light"] .lang-button{background:#fff;border-color:#adbed1;color:#405b78}
+:root[data-theme="light"] .lang-button[aria-pressed="true"]{background:#315f9a;color:#fff;border-color:#315f9a}
+:root[data-theme="light"] .speaker{background:#fbf0db;color:#744612;border-color:#bd955c}
+:root[data-theme="light"] .daily-copy{color:#21344d}
+:root[data-theme="light"] .daily-meta{color:var(--sub);border-color:#c8d5e4}
+:root[data-theme="light"] .voice-status,:root[data-theme="light"] .beta-notice{color:#78501c}
+:root[data-theme="light"] .city-results{background:#fff;border-color:#adbed1}
+:root[data-theme="light"] .city-result{background:#eff4fa;color:var(--ink)}
+:root[data-theme="light"] .city-result:hover,:root[data-theme="light"] .city-result:focus-visible{background:#e0eaf6;border-color:#9a642d}

@@ -36,8 +36,8 @@ public final class ChandraWallpaperService extends WallpaperService {
                 Panchang p=engine(ChandraWallpaperService.this);boolean pur=prefs.getBoolean("purnimanta",false);
                 Panchang.Data d=p==null?null:p.calculate(System.currentTimeMillis(),pur);
                 c=getSurfaceHolder().lockCanvas();
-                if(c!=null)renderer.draw(c,d,prefs.getBoolean("localtime",false),prefs.getBoolean("minimal",false),prefs.getFloat("vertical",.43f));
-            }catch(Exception ex){Log.w("Chandra","Wallpaper render interrupted",ex);if(c!=null)renderer.draw(c,null,false,false,.43f);}
+                if(c!=null)renderer.draw(c,d,prefs.getBoolean("localtime",false),prefs.getBoolean("minimal",false),prefs.getFloat("vertical",.43f),prefs.getBoolean(ChandraTheme.DARK_MODE_PREF,ChandraTheme.DEFAULT_DARK));
+            }catch(Exception ex){Log.w("Chandra","Wallpaper render interrupted",ex);if(c!=null)renderer.draw(c,null,false,false,.43f,prefs.getBoolean(ChandraTheme.DARK_MODE_PREF,ChandraTheme.DEFAULT_DARK));}
             finally{if(c!=null){try{getSurfaceHolder().unlockCanvasAndPost(c);}catch(Exception ignored){}}}
             if(visible&&surfaceReady)handler.postDelayed(tick,15000);
         }
