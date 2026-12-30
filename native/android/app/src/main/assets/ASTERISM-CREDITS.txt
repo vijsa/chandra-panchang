@@ -1,8 +1,0 @@
-Star coordinates based on HYG v4.1, Astronexus:
-https://github.com/astronexus/HYG-Database
-https://creativecommons.org/licenses/by-sa/4.0/
-Licensed CC BY-SA 4.0 for the derived coordinate and asterism data. Coordinates have been projected and normalized per group; connecting lines and extra contextual stars are editorial. The calendar uses 27 equal sidereal lunar mansions, which are distinct from modern IAU constellation boundaries.
-Representative star identifications: A. K. Bhatnagar (2014), Astronomical dating from Rigveda to Mahabharata, "Indian Nakshatras" table:
-https://www.sarojbala.com/wp-content/uploads/2023/10/Bhatnagar-MB-23-Feb-2014-ISERVE-1.pdf#page=11
-A. K. Chakravarty, The Asterisms, IAU Colloquium 91:
-https://www.cambridge.org/core/journals/international-astronomical-union-colloquium/article/asterisms/999C82CB30A46B5B7DA52730B7CD04ED

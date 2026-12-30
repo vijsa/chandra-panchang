@@ -18,37 +18,14 @@ public final class ChandraRenderer {
     private float x(float c,float r,double a){return c+r*(float)Math.cos(Math.toRadians(a-90));}
     private float y(float c,float r,double a){return c+r*(float)Math.sin(Math.toRadians(a-90));}
     private static double rnd(int n){double v=Math.sin(n*195.317+18.9)*43758.5453;return v-Math.floor(v);}
-    private void asterism(Canvas c,int n,float cx,float cy,float scale,boolean active){
-        float[][] stars=Asterisms.POINTS[n];
-        int[][] edges=Asterisms.EDGES[n];
-        p.setShader(null); p.setStyle(Paint.Style.STROKE);p.setStrokeCap(Paint.Cap.ROUND);
-        for(int[] link:edges){float[] a=stars[link[0]],b=stars[link[1]];
-            p.setColor(active?(link[2]==1?0xffe6c27f:0xff6c7a91):(link[2]==1?0xff8799b7:0xff3b4a63));
-            p.setStrokeWidth(Math.max(.7f,scale*(link[2]==1?.065f:.035f)));
-            c.drawLine(cx+a[0]*scale,cy+a[1]*scale,cx+b[0]*scale,cy+b[1]*scale,p);
-        }
-        p.setStyle(Paint.Style.FILL);
-        for(float[] a:stars){float r=Math.max(.7f,scale*(a[3]==1?.075f:.043f)*(0.7f+a[2]*.5f));float px=cx+a[0]*scale,py=cy+a[1]*scale;
-            if(active&&a[3]==1)glow(c,px,py,r*2.5f,0x55efcb91);
-            fill(c,a[3]==1?(active?0xffffe1a8:0xffdce5f5):(active?0xffa0b2cc:0xff71809c),px,py,r);
-        }
-    }
-    private void namedAsterism(Canvas c,Panchang.Data d,float cx,float cy,float font,float scale){
-        String name=d.nakshatra()+" · Pada "+d.pada;
-        p.setTypeface(medium);p.setTextSize(font);float tw=p.measureText(name);
-        float iconWidth=scale*2.1f,gap=scale*.55f,total=tw+iconWidth+gap;
-        float ix=cx-total/2+iconWidth/2,tx=ix+iconWidth/2+gap+tw/2;
-        asterism(c,d.nakIndex,ix,cy-font*.32f,scale,true);
-        text(c,name,tx,cy,font,BLUE,true);
-    }
     private void ring(Canvas c,float cx,float cy,float radius,Panchang.Data d,boolean labels){
         float k=radius/230f;
         arc(c,cx,cy,230*k,0,360,EDGE,1.1f*k);
         for(int i=0;i<27;i++){
             float step=360f/27,mid=i*step+step/2,ang=i*step+.65f;boolean active=i==d.nakIndex;
-            arc(c,cx,cy,201*k,ang,step-1.3f,active?0xff40362a:0xff101723,52*k);
+            arc(c,cx,cy,201*k,ang,step-1.3f,active?0xff695138:0xff171f30,52*k);
             arc(c,cx,cy,226*k,ang,step-1.3f,active?GOLD:EDGE,active?1.7f*k:.6f*k);
-            asterism(c,i,x(cx,201*k,mid),y(cy,201*k,mid),17.7f*k,active);
+            if(labels)text(c,Panchang.NAK_SHORT[i],x(cx,209*k,mid),y(cy,209*k,mid)+3*k,active?10*k:8.2f*k,active?0xffffe1b7:0xff8793a8,active);
         }
         for(int i=0;i<12;i++){
             boolean active=i==d.masaIndex;float angle=i*30+1.1f,mid=i*30+15;
@@ -59,7 +36,7 @@ public final class ChandraRenderer {
         arc(c,cx,cy,106*k,0,360,EDGE,1*k);
         moon(c,cx,cy,52*k,d.phase);
         text(c,Math.round(d.lit*100)+"% LIT",cx,cy+75*k,11*k,SUB,true);
-        float mx=x(cx,174*k,d.moon),my=y(cy,174*k,d.moon),sx=x(cx,174*k,d.sun),sy=y(cy,174*k,d.sun);
+        float mx=x(cx,201*k,d.moon),my=y(cy,201*k,d.moon),sx=x(cx,201*k,d.sun),sy=y(cy,201*k,d.sun);
         glow(c,mx,my,15*k,0x55e2e4f9);fill(c,0xfff7f0dc,mx,my,7*k);glow(c,sx,sy,13*k,0x66f3655d);fill(c,RED,sx,sy,5.5f*k);
     }
     private void glow(Canvas c,float cx,float cy,float r,int color){p.setStyle(Paint.Style.FILL);p.setShader(new RadialGradient(cx,cy,r,new int[]{color,Color.TRANSPARENT},null,Shader.TileMode.CLAMP));c.drawCircle(cx,cy,r,p);p.setShader(null);}
@@ -84,17 +61,17 @@ public final class ChandraRenderer {
         // On tall phones: ring center is around 43%; on landscape, keep it left of center and data to its right.
         boolean landscape=w>h;
         if(landscape){float r=Math.min(w*.23f,h*.39f);ring(c,w*.29f,h*.50f,r,d,true);float tx=w*.72f;float scale=h/500f;
-            text(c,"CHANDRA",tx,h*.23f,15*scale,GOLD,true);text(c,d.masa(),tx,h*.35f,34*scale,INK,true);text(c,d.paksha+" "+d.tithi,tx,h*.44f,23*scale,INK,false);namedAsterism(c,d,tx,h*.52f,20*scale,17*scale);text(c,d.phaseName+" · "+Math.round(d.lit*100)+"% lit",tx,h*.60f,15*scale,SUB,false);text(c,"Tithi until "+date(d.tithiEnd,local,"d MMM, h:mm a"),tx,h*.69f,15*scale,SUB,false);text(c,"Nakshatra until "+date(d.nakEnd,local,"d MMM, h:mm a"),tx,h*.75f,15*scale,SUB,false);return;}
+            text(c,"CHANDRA",tx,h*.23f,15*scale,GOLD,true);text(c,d.masa(),tx,h*.35f,34*scale,INK,true);text(c,d.paksha+" "+d.tithi,tx,h*.44f,23*scale,INK,false);text(c,d.nakshatra()+" · Pada "+d.pada,tx,h*.52f,20*scale,BLUE,false);text(c,d.phaseName+" · "+Math.round(d.lit*100)+"% lit",tx,h*.60f,15*scale,SUB,false);text(c,"Tithi until "+date(d.tithiEnd,local,"d MMM, h:mm a"),tx,h*.69f,15*scale,SUB,false);text(c,"Nakshatra until "+date(d.nakEnd,local,"d MMM, h:mm a"),tx,h*.75f,15*scale,SUB,false);return;}
         float cy=h*vertical,r=width*.455f;
         text(c,"C H A N D R A",cx,cy-r-34*u,17*u,GOLD,true);
         text(c,date(d.time,local,"EEE, d MMM yyyy"),cx,cy-r-12*u,12*u,SUB,false);
         ring(c,cx,cy,r,d,true);
-        if(minimal){namedAsterism(c,d,cx,cy+r+32*u,20*u,19*u);return;}
+        if(minimal)return;
         float cardY=cy+r+34*u;float maxY=h*.84f;float dy=Math.min(1f,(maxY-cardY)/(159*u));dy=Math.max(.68f,dy);
         text(c,d.masa(),cx,cardY,36*u*dy,INK,true);
         text(c,Panchang.MASA_HI[d.masaIndex]+" · "+(d.purnimanta?"Purnimanta":"Amanta"),cx,cardY+23*u*dy,13*u*dy,SUB,false);
         text(c,d.paksha+" Paksha  ·  "+d.tithi,cx,cardY+56*u*dy,21*u*dy,GOLD,true);
-        namedAsterism(c,d,cx,cardY+86*u*dy,20*u*dy,18*u*dy);
+        text(c,d.nakshatra()+"  ·  Pada "+d.pada,cx,cardY+86*u*dy,20*u*dy,BLUE,true);
         text(c,d.phaseName+"  ·  "+Math.round(d.lit*100)+"% illuminated",cx,cardY+111*u*dy,14*u*dy,SUB,false);
         text(c,"Tithi ends "+date(d.tithiEnd,local,"d MMM, h:mm a"),cx,cardY+137*u*dy,12*u*dy,SUB,false);
         text(c,"Nakshatra ends "+date(d.nakEnd,local,"d MMM, h:mm a")+" "+(local?"":"IST"),cx,cardY+155*u*dy,12*u*dy,SUB,false);
