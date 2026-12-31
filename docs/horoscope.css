@@ -66,3 +66,5 @@ body.immersive .horoscope-section{display:none}
 :root[data-theme="light"] .city-results{background:#fff;border-color:#adbed1}
 :root[data-theme="light"] .city-result{background:#eff4fa;color:var(--ink)}
 :root[data-theme="light"] .city-result:hover,:root[data-theme="light"] .city-result:focus-visible{background:#e0eaf6;border-color:#9a642d}
+
+.daily-meta summary{cursor:pointer;font-weight:650;color:var(--gold);padding:5px 0}.daily-meta #dailyBasis{white-space:pre-line;overflow-wrap:anywhere;line-height:1.7;margin:6px 0 2px}.daily-meta summary:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
