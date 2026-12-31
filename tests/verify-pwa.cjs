@@ -20,7 +20,7 @@ assert(node('wheel').innerHTML.includes('#e7edf5'));assert(node('wheel').innerHT
 assert.equal(sandbox.ChandraTheme.read(sandbox.localStorage),'light');assert.equal(sandbox.ChandraTheme.recolor('<rect fill="#090b12"/>','light'),'<rect fill="#f6f8fb"/>');
 node('themeToggle').handlers.click();
 assert.equal(doc.documentElement.dataset.theme,'dark');assert.equal(node('wheel').innerHTML,originalWheel);assert.equal(node('activeAsterism').innerHTML,originalNak);
-const html=fs.readFileSync('docs/index.html','utf8'),sw=fs.readFileSync('docs/sw.js','utf8');for(const a of ['theme.js?v=4','app.js?v=5','styles.css?v=5','horoscope.css?v=4'])assert(html.includes(a)&&sw.includes(a));
+const html=fs.readFileSync('docs/index.html','utf8'),sw=fs.readFileSync('docs/sw.js','utf8');for(const a of ['theme.js?v=4','app.js?v=5','styles.css?v=5','horoscope.css?v=5'])assert(html.includes(a)&&sw.includes(a));
 console.log('Theme regression checks passed: default dark, light/dark toggle, saved preference, themed wheel, active constellation and export colors.');
 assert(node('wheel').innerHTML.includes('photographic-moon'));assert(!node('wheel').innerHTML.includes('Moon photo: Off'));assert(node('moonMarkerLabel').textContent.startsWith('Moon sign · '));assert(node('sunMarkerLabel').textContent.startsWith('Sun sign · '));
 node('moonPhotoToggle').handlers.click();
